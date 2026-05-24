@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AgentPassport — Everything your AI agent needs to operate globally</title>
+<meta name="description" content="A command-line tool that provisions the infrastructure an AI agent needs to operate globally — residential IPs, domains, DNS, email inboxes, and VPN. Not an identity protocol. Not passport.js." />
+
+<meta property="og:title" content="AgentPassport — One command. Global agent infrastructure." />
+<meta property="og:description" content="Provision residential IPs, inboxes, VPN tunnels, and DNS for your AI agent — one command at a time." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://agentpassport.sh" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+<style>
+  :root {
+    --bg: #0a0a0c;
+    --bg-soft: #111114;
+    --surface: #131316;
+    --surface-2: #1a1a1f;
+    --border: #26262c;
+    --border-soft: #1f1f24;
+    --text: #ededed;
+    --text-dim: #9a9aa1;
+    --text-faint: #6a6a72;
+    --accent: #4ade80;
+    --accent-dim: #22c55e;
+    --accent-glow: rgba(74, 222, 128, 0.15);
+    --warn: #eab308;
+    --danger: #ef4444;
+    --info: #60a5fa;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
+  body {
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  a { color: inherit; text-decoration: none; }
+  ::selection { background: var(--accent-glow); color: var(--accent); }
+
+  /* Background grid + glow */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(60% 50% at 50% 0%, rgba(74, 222, 128, 0.06), transparent 70%),
+      linear-gradient(var(--border-soft) 1px, transparent 1px) 0 0 / 64px 64px,
+      linear-gradient(90deg, var(--border-soft) 1px, transparent 1px) 0 0 / 64px 64px;
+    mask-image: linear-gradient(180deg, #000 0%, transparent 80%);
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 80%);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+  /* Nav */
+  nav {
+    padding: 24px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 2;
+  }
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+  }
+  .logo-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: var(--accent);
+    color: #0a0a0c;
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 1;
+  }
+  .nav-links { display: flex; gap: 28px; align-items: center; font-size: 14px; color: var(--text-dim); }
+  .nav-links a:hover { color: var(--text); }
+  .nav-links .nav-link { display: inline; }
+  @media (max-width: 640px) {
+    .nav-links { gap: 0; }
+    .nav-links .nav-link { display: none; }
+  }
+  .nav-cta {
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text);
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .nav-cta:hover { border-color: var(--accent); background: var(--surface-2); }
+
+  /* Hero */
+  .hero {
+    padding: 80px 0 100px;
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 56px;
+    align-items: center;
+  }
+  @media (max-width: 880px) {
+    .hero { grid-template-columns: 1fr; gap: 40px; padding: 48px 0 64px; }
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-bottom: 28px;
+  }
+  .eyebrow-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-glow);
+  }
+
+  h1.hero-title {
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: clamp(30px, 5.4vw, 60px);
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+    margin: 0 0 24px;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+  h1.hero-title .accent {
+    color: var(--accent);
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 0.85em;
+    letter-spacing: -0.01em;
+  }
+
+  .hero-sub {
+    font-size: 17px;
+    color: var(--text-dim);
+    max-width: 540px;
+    margin: 0 0 32px;
+    line-height: 1.6;
+  }
+
+  .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 18px;
+    border-radius: var(--radius-sm);
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+  .btn-primary { background: var(--accent); color: #0a0a0c; border-color: var(--accent); font-weight: 600; }
+  .btn-primary:hover { background: #5fe590; }
+  .btn:hover { border-color: var(--accent); }
+  .btn .ico { width: 14px; height: 14px; display: inline-block; }
+
+  .install-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text);
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .install-box .prompt { color: var(--accent); user-select: none; }
+  .copy-btn {
+    background: none;
+    border: none;
+    color: var(--text-faint);
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 11px;
+    transition: color .15s ease, background .15s ease;
+  }
+  .copy-btn:hover { color: var(--text); background: var(--surface-2); }
+  .copy-btn.copied { color: var(--accent); }
+
+  /* Terminal */
+  .term {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 24px 80px -20px rgba(0,0,0,0.5), 0 0 0 1px rgba(74, 222, 128, 0.04);
+  }
+  .term-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 11px 14px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+  }
+  .term-dot { width: 11px; height: 11px; border-radius: 50%; }
+  .term-dot.r { background: #ff5f57; }
+  .term-dot.y { background: #febc2e; }
+  .term-dot.g { background: #28c840; }
+  .term-title {
+    margin-left: 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-faint);
+  }
+  .term-body {
+    font-family: var(--mono);
+    font-size: 13.5px;
+    line-height: 1.65;
+    padding: 18px 20px;
+    color: var(--text);
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .term-body .p { color: var(--accent); }
+  .term-body .cmd { color: var(--text); }
+  .term-body .ok { color: var(--accent); }
+  .term-body .wait { color: var(--warn); }
+  .term-body .dim { color: var(--text-dim); }
+  .term-body .label { color: var(--text-faint); }
+  .term-body .v { color: var(--text); }
+  .term-body .otp { color: var(--accent); font-weight: 600; }
+  .term-body .cursor {
+    display: inline-block;
+    width: 8px; height: 1.1em;
+    background: var(--accent);
+    vertical-align: text-bottom;
+    animation: blink 1s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* Disambiguation strip */
+  .disambig {
+    margin-top: 8px;
+    padding: 20px 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: linear-gradient(180deg, var(--surface) 0%, var(--bg-soft) 100%);
+    color: var(--text-dim);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .disambig strong { color: var(--text); font-weight: 600; }
+  .disambig a { color: var(--text); text-decoration: underline; text-decoration-color: var(--border); }
+  .disambig a:hover { text-decoration-color: var(--accent); }
+
+  /* Section */
+  section { padding: 96px 0; position: relative; }
+  @media (max-width: 880px) { section { padding: 64px 0; } }
+
+  .section-head { max-width: 700px; margin-bottom: 48px; }
+  .section-tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent);
+    margin-bottom: 14px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  h2 {
+    font-size: clamp(28px, 3.6vw, 40px);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin: 0 0 16px;
+    font-weight: 700;
+  }
+  .section-sub { color: var(--text-dim); font-size: 17px; line-height: 1.6; margin: 0; }
+
+  /* Capabilities grid */
+  .caps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  @media (max-width: 880px) { .caps { grid-template-columns: 1fr; } }
+
+  .cap {
+    padding: 28px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    position: relative;
+    overflow: hidden;
+    transition: border-color .2s ease, transform .2s ease;
+  }
+  .cap:hover { border-color: var(--accent); }
+  .cap.soon { opacity: 0.7; border-style: dashed; }
+  .cap-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    margin-bottom: 18px;
+    font-family: var(--mono);
+    color: var(--accent);
+    font-size: 16px;
+  }
+  .cap h3 {
+    font-size: 18px;
+    margin: 0 0 8px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .cap .pill {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .cap p {
+    color: var(--text-dim);
+    font-size: 14.5px;
+    line-height: 1.6;
+    margin: 0 0 16px;
+  }
+  .cap code {
+    display: block;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .cap code .p { color: var(--accent); user-select: none; }
+
+  /* Demo terminals */
+  .demos { display: grid; gap: 24px; }
+  .demo {
+    display: grid;
+    grid-template-columns: 0.7fr 1.3fr;
+    gap: 32px;
+    align-items: center;
+  }
+  @media (max-width: 880px) {
+    .demo { grid-template-columns: 1fr; gap: 16px; }
+  }
+  .demo h3 {
+    font-size: 22px;
+    margin: 0 0 10px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  .demo p { color: var(--text-dim); margin: 0; font-size: 15px; line-height: 1.6; }
+
+  /* Why grid */
+  .why {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--bg-soft);
+  }
+  @media (max-width: 880px) { .why { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .why { grid-template-columns: 1fr; } }
+  .why-item {
+    padding: 28px;
+    background: var(--surface);
+  }
+  .why-item h4 {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent);
+    margin: 0 0 12px;
+    letter-spacing: 0.02em;
+    font-weight: 500;
+  }
+  .why-item p { margin: 0; font-size: 15px; color: var(--text-dim); line-height: 1.55; }
+
+  /* CTA section */
+  .cta {
+    text-align: center;
+    padding: 96px 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background:
+      radial-gradient(80% 100% at 50% 0%, rgba(74, 222, 128, 0.08), transparent 70%),
+      var(--surface);
+    margin: 32px 0 96px;
+  }
+  .cta h2 { margin-bottom: 16px; }
+  .cta p { color: var(--text-dim); font-size: 17px; max-width: 540px; margin: 0 auto 32px; }
+  .cta .install-box { font-size: 14px; padding: 14px 18px; }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 48px 0 64px;
+    color: var(--text-faint);
+    font-size: 13px;
+  }
+  footer .wrap { display: grid; gap: 32px; }
+  .foot-disclaimer {
+    color: var(--text-dim);
+    font-size: 13px;
+    line-height: 1.7;
+    max-width: 760px;
+  }
+  .foot-disclaimer strong { color: var(--text); font-weight: 600; }
+  .foot-disclaimer a { color: var(--text-dim); text-decoration: underline; text-decoration-color: var(--border); }
+  .foot-disclaimer a:hover { color: var(--text); }
+  .foot-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border-soft);
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-faint);
+  }
+  .foot-links { display: flex; gap: 20px; }
+  .foot-links a:hover { color: var(--text); }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <nav>
+    <a href="/" class="logo">
+      <span class="logo-mark">a</span>
+      <span>agentpassport</span>
+    </a>
+    <div class="nav-links">
+      <a href="#capabilities" class="nav-link">Capabilities</a>
+      <a href="#demo" class="nav-link">Demo</a>
+      <a href="#install" class="nav-link">Install</a>
+      <a href="https://github.com/AgentPassport-sh" class="nav-cta" target="_blank" rel="noopener">GitHub →</a>
+    </div>
+  </nav>
+</div>
+
+<!-- HERO -->
+<div class="wrap">
+  <section class="hero" style="padding-top:48px;">
+    <div>
+      <div class="eyebrow">
+        <span class="eyebrow-dot"></span>
+        <span>Pre-release · v0 building</span>
+      </div>
+      <h1 class="hero-title">
+        Everything your AI&nbsp;agent needs to operate&nbsp;globally —<br/>
+        <span class="accent">in one command.</span>
+      </h1>
+      <p class="hero-sub">
+        AgentPassport is a command-line tool that provisions the infrastructure an AI agent
+        needs to operate globally — residential IP proxies, domain registration, DNS, email
+        inboxes, and VPN access — by wrapping upstream APIs into a single workflow.
+      </p>
+      <div class="hero-actions">
+        <div class="install-box">
+          <span class="prompt">$</span>
+          <span id="install-cmd">npm install -g @agentpassport/cli</span>
+          <button class="copy-btn" data-copy="npm install -g @agentpassport/cli">copy</button>
+        </div>
+        <a href="https://github.com/AgentPassport-sh" class="btn" target="_blank" rel="noopener">
+          View on GitHub →
+        </a>
+      </div>
+    </div>
+
+    <div class="term" aria-label="Terminal demo">
+      <div class="term-head">
+        <span class="term-dot r"></span>
+        <span class="term-dot y"></span>
+        <span class="term-dot g"></span>
+        <span class="term-title">~ — app email watch</span>
+      </div>
+      <div class="term-body"><span class="p">$</span> <span class="cmd">app email watch --inbox support@myagent.com --timeout 60s</span>
+<span class="wait">⏳</span> <span class="dim">Waiting for new email…</span>
+<span class="ok">✓</span> Received from <span class="dim">noreply@openai.com</span>
+  <span class="label">Subject:</span> <span class="v">Verify your email</span>
+  <span class="label">OTP:</span>     <span class="otp">482917</span>
+<span class="cursor"></span></div>
+    </div>
+  </section>
+
+  <div class="disambig">
+    <strong>AgentPassport is not <a href="https://www.passportjs.org/" target="_blank" rel="noopener">passport.js</a></strong> (Node.js authentication middleware).
+    It is also <strong>not an AI-identity or agent-credentials protocol</strong>; it is unrelated to projects such as
+    agentpassportai/agent-passport, agent-passport.org, agentspassports.com, or the various ERC-8004 / World ID
+    agent-identity efforts. AgentPassport does not issue, sign, or verify identities — it provisions infrastructure.
+  </div>
+</div>
+
+<!-- CAPABILITIES -->
+<div class="wrap">
+  <section id="capabilities">
+    <div class="section-head">
+      <div class="section-tag">// capabilities</div>
+      <h2>One command, per capability.</h2>
+      <p class="section-sub">
+        Every capability lives behind a single sub-command. JSON output, deterministic exit codes,
+        no interactive prompts in the happy path. Designed for agents, not dashboards.
+      </p>
+    </div>
+
+    <div class="caps">
+      <div class="cap">
+        <div class="cap-icon">⌁</div>
+        <h3>Residential IP</h3>
+        <p>Pay-as-you-go residential proxies in any country. Rotating on demand, sticky for hours, exported as env vars or <code style="display:inline;padding:1px 6px;border:none;background:var(--surface-2);">curl</code> snippets.</p>
+        <code><span class="p">$</span> app proxy get --country US --sticky 10m</code>
+      </div>
+
+      <div class="cap">
+        <div class="cap-icon">⇄</div>
+        <h3>VPN tunnel</h3>
+        <p>WireGuard tunnels to any region. Connect, switch country, disconnect — no GUI, no config files to babysit.</p>
+        <code><span class="p">$</span> app vpn connect --country JP --city tokyo</code>
+      </div>
+
+      <div class="cap">
+        <div class="cap-icon">✉</div>
+        <h3>Email inboxes</h3>
+        <p>Real inboxes on real domains you own. Send mail, receive mail, and <code style="display:inline;padding:1px 6px;border:none;background:var(--surface-2);">watch</code> for inbound — capture OTPs deterministically in your scripts.</p>
+        <code><span class="p">$</span> app email watch --inbox support@yours.com</code>
+      </div>
+
+      <div class="cap">
+        <div class="cap-icon">⌘</div>
+        <h3>Domains &amp; DNS</h3>
+        <p>Bring-your-own domain. Branded nameservers, full record control, one-shot presets for email (SPF + DKIM + DMARC + MX) and Google Workspace.</p>
+        <code><span class="p">$</span> app domain add yours.com</code>
+      </div>
+
+      <div class="cap soon">
+        <div class="cap-icon">☏</div>
+        <h3>VoIP <span class="pill">Coming soon</span></h3>
+        <p>Phone numbers, SMS, and voice — provisioned the same way. For SMS-OTP verification flows your AI agent can drive end to end.</p>
+        <code style="opacity:.5;"><span class="p">$</span> app voip number get --country US</code>
+      </div>
+
+      <div class="cap soon">
+        <div class="cap-icon">▭</div>
+        <h3>Prepaid Card <span class="pill">Coming soon</span></h3>
+        <p>Virtual prepaid cards with hard spend caps. Provision a card per task, per agent, per anything — your real wallet stays untouched and your agent has money to spend.</p>
+        <code style="opacity:.5;"><span class="p">$</span> app card create --limit 50 --usd</code>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- DEMO -->
+<div class="wrap">
+  <section id="demo">
+    <div class="section-head">
+      <div class="section-tag">// demos</div>
+      <h2>See it run.</h2>
+      <p class="section-sub">
+        Four commands, four real outputs. Everything below is post-whitelabel — vendors live
+        behind <code style="font-family:var(--mono);background:var(--surface);padding:2px 8px;border-radius:4px;border:1px solid var(--border);font-size:0.9em;">*.agentpassport.sh</code>,
+        not in your scripts.
+      </p>
+    </div>
+
+    <div class="demos">
+
+      <div class="demo">
+        <div>
+          <h3>Provision a residential IP.</h3>
+          <p>One call. Sticky for as long as you need it, in the country you need it. Returns endpoint, credentials, expiry — ready to pipe into anything.</p>
+        </div>
+        <div class="term">
+          <div class="term-head">
+            <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
+            <span class="term-title">~ — app proxy get</span>
+          </div>
+          <div class="term-body"><span class="p">$</span> <span class="cmd">app proxy get --country US --sticky 10m</span>
+<span class="ok">✓</span> Proxy ready
+  <span class="label">Endpoint:</span>  <span class="v">proxy.agentpassport.sh:8080</span>
+  <span class="label">Username:</span>  <span class="v">ap-tenant-shawn-country-US-session-abc</span>
+  <span class="label">Password:</span>  <span class="v">****</span>
+  <span class="label">Sticky:</span>    <span class="v">10 minutes (until 2026-05-23T21:42:00Z)</span></div>
+        </div>
+      </div>
+
+      <div class="demo">
+        <div>
+          <h3>Capture an OTP from inbound mail.</h3>
+          <p>Real inbox on a real domain you own. The watcher blocks until a message lands, extracts the OTP, and exits zero — exactly what an agent needs in a verification flow.</p>
+        </div>
+        <div class="term">
+          <div class="term-head">
+            <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
+            <span class="term-title">~ — app email watch</span>
+          </div>
+          <div class="term-body"><span class="p">$</span> <span class="cmd">app email watch --inbox support@myagent.com --timeout 60s</span>
+<span class="wait">⏳</span> <span class="dim">Waiting for new email…</span>
+<span class="ok">✓</span> Received from <span class="dim">noreply@openai.com</span>
+  <span class="label">Subject:</span> <span class="v">Verify your email</span>
+  <span class="label">OTP:</span>     <span class="otp">482917</span></div>
+        </div>
+      </div>
+
+      <div class="demo">
+        <div>
+          <h3>Connect to a VPN exit anywhere.</h3>
+          <p>WireGuard, configured and torn down by the CLI. No <code style="font-family:var(--mono);background:var(--surface);padding:1px 6px;border-radius:4px;border:1px solid var(--border);font-size:0.9em;">wg-quick</code> ceremony, no config files to manage.</p>
+        </div>
+        <div class="term">
+          <div class="term-head">
+            <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
+            <span class="term-title">~ — app vpn connect</span>
+          </div>
+          <div class="term-body"><span class="p">$</span> <span class="cmd">app vpn connect --country JP --city tokyo</span>
+<span class="ok">✓</span> Connected
+  <span class="label">Relay:</span>      <span class="v">jp-tyo.vpn.agentpassport.sh</span>
+  <span class="label">Public IP:</span>  <span class="v">103.231.88.42</span>
+  <span class="label">Country:</span>    <span class="v">Japan</span>
+  <span class="label">Latency:</span>    <span class="v">87ms</span></div>
+        </div>
+      </div>
+
+      <div class="demo">
+        <div>
+          <h3>Need machine output? Just ask.</h3>
+          <p>Every command supports <code style="font-family:var(--mono);background:var(--surface);padding:1px 6px;border-radius:4px;border:1px solid var(--border);font-size:0.9em;">--json</code> and <code style="font-family:var(--mono);background:var(--surface);padding:1px 6px;border-radius:4px;border:1px solid var(--border);font-size:0.9em;">--quiet</code>. Same data, agent-shaped.</p>
+        </div>
+        <div class="term">
+          <div class="term-head">
+            <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
+            <span class="term-title">~ — pipe-friendly</span>
+          </div>
+          <div class="term-body"><span class="p">$</span> <span class="cmd">app proxy get --country US --quiet</span>
+<span class="v">proxy.agentpassport.sh:8080</span>
+
+<span class="p">$</span> <span class="cmd">app proxy get --country US --json</span>
+<span class="dim">{</span><span class="label">"endpoint"</span><span class="dim">:</span><span class="v">"proxy.agentpassport.sh:8080"</span><span class="dim">,</span><span class="label">"username"</span><span class="dim">:</span><span class="v">"ap-..."</span><span class="dim">,</span><span class="label">"country"</span><span class="dim">:</span><span class="v">"US"</span><span class="dim">,</span><span class="label">"stickyUntil"</span><span class="dim">:</span><span class="v">"2026-05-23T21:42:00Z"</span><span class="dim">}</span></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</div>
+
+<!-- WHY -->
+<div class="wrap">
+  <section>
+    <div class="section-head">
+      <div class="section-tag">// principles</div>
+      <h2>Built for agents from the first commit.</h2>
+      <p class="section-sub">
+        Not a dashboard with a CLI bolted on. The CLI is the product. Every defaults choice
+        assumes a script is running, not a human clicking.
+      </p>
+    </div>
+
+    <div class="why">
+      <div class="why-item">
+        <h4>// agent-first</h4>
+        <p>JSON output, quiet mode, deterministic exit codes. No interactive prompts in the happy path.</p>
+      </div>
+      <div class="why-item">
+        <h4>// real assets</h4>
+        <p>Real domains, real inboxes, real residential IPs. No throwaway tempmail. Every inbox is bound to a domain you own.</p>
+      </div>
+      <div class="why-item">
+        <h4>// one surface</h4>
+        <p>Everything routes through <code style="font-family:var(--mono);font-size:0.85em;">*.agentpassport.sh</code>. Your scripts don't leak which upstream vendor is doing the work.</p>
+      </div>
+      <div class="why-item">
+        <h4>// swap-friendly</h4>
+        <p>Provider interfaces under the hood. Swap upstream vendors in a single-file change — your scripts don't notice.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- CTA -->
+<div class="wrap">
+  <section id="install" style="padding:0;">
+    <div class="cta">
+      <div class="section-tag" style="margin-bottom:14px;">// install</div>
+      <h2>Provision your first inbox in 60 seconds.</h2>
+      <p>One install, one <code style="font-family:var(--mono);background:var(--surface-2);padding:2px 8px;border-radius:4px;border:1px solid var(--border);font-size:0.9em;">login</code>, one <code style="font-family:var(--mono);background:var(--surface-2);padding:2px 8px;border-radius:4px;border:1px solid var(--border);font-size:0.9em;">domain add</code>. Then connect, watch, rotate — whatever your agent needs to get its job done.</p>
+      <div class="install-box">
+        <span class="prompt">$</span>
+        <span>npm install -g @agentpassport/cli</span>
+        <button class="copy-btn" data-copy="npm install -g @agentpassport/cli">copy</button>
+      </div>
+      <p style="font-size:13px; color:var(--text-faint); margin-top:24px;">
+        Pre-release. npm package not yet published — follow <a href="https://github.com/AgentPassport-sh" style="color:var(--accent); text-decoration:underline; text-decoration-color: var(--border);">GitHub</a> for release notifications.
+      </p>
+    </div>
+  </section>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="foot-disclaimer">
+      <strong>What this is, in plain language:</strong> AgentPassport is a CLI for provisioning agent
+      infrastructure (IPs, domains, inboxes, VPN). <strong>It is not related to <a href="https://www.passportjs.org/" target="_blank" rel="noopener">passport.js</a></strong>
+      (Node.js authentication middleware), and <strong>it is not an AI-identity or agent-credentials protocol</strong> —
+      it is unrelated to projects such as agentpassportai/agent-passport, agent-passport.org,
+      agentspassports.com, agentauths.com, or any of the ERC-8004 / World ID agent-identity standards.
+      AgentPassport does not issue, sign, or verify identities. It connects, registers, rotates, and watches.
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 AgentPassport · agentpassport.sh</span>
+      <div class="foot-links">
+        <a href="https://github.com/AgentPassport-sh" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/AgentPassport-sh" target="_blank" rel="noopener">Docs</a>
+        <a href="mailto:hello@agentpassport.sh">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const text = btn.getAttribute('data-copy');
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = 'copied';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'copy'; btn.classList.remove('copied'); }, 1600);
+      } catch (e) {
+        btn.textContent = 'err';
+        setTimeout(() => { btn.textContent = 'copy'; }, 1600);
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
