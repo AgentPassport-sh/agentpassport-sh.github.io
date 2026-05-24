@@ -511,13 +511,13 @@
         <span>Pre-release · v0 building</span>
       </div>
       <h1 class="hero-title">
-        Everything your AI&nbsp;agent needs to operate&nbsp;globally —<br/>
-        <span class="accent">in one command.</span>
+        Your AI&nbsp;agent needs an IP, an inbox, and a tunnel —<br/>
+        <span class="accent">give it all three in one command.</span>
       </h1>
       <p class="hero-sub">
-        AgentPassport is a command-line tool that provisions the infrastructure an AI agent
-        needs to operate globally — residential IP proxies, domain registration, DNS, email
-        inboxes, and VPN access — by wrapping upstream APIs into a single workflow.
+        AI agents can't book a flight, sign up for an account, or browse from Tokyo without
+        real-world infrastructure. AgentPassport provisions it — residential IPs, real inboxes,
+        WireGuard tunnels, branded DNS — through one CLI. No dashboards. No vendor patchwork.
       </p>
       <div class="hero-actions">
         <div class="install-box">
@@ -547,23 +547,16 @@
     </div>
   </section>
 
-  <div class="disambig">
-    <strong>AgentPassport is not <a href="https://www.passportjs.org/" target="_blank" rel="noopener">passport.js</a></strong> (Node.js authentication middleware).
-    It is also <strong>not an AI-identity or agent-credentials protocol</strong>; it is unrelated to projects such as
-    agentpassportai/agent-passport, agent-passport.org, agentspassports.com, or the various ERC-8004 / World ID
-    agent-identity efforts. AgentPassport does not issue, sign, or verify identities — it provisions infrastructure.
-  </div>
 </div>
 
 <!-- CAPABILITIES -->
 <div class="wrap">
   <section id="capabilities">
     <div class="section-head">
-      <div class="section-tag">// capabilities</div>
-      <h2>One command, per capability.</h2>
+      <div class="section-tag">// what your agent gets</div>
+      <h2>One command. Every piece your agent needs.</h2>
       <p class="section-sub">
-        Every capability lives behind a single sub-command. JSON output, deterministic exit codes,
-        no interactive prompts in the happy path. Designed for agents, not dashboards.
+        Each capability is a single sub-command. Pipe it, script it, chain it. JSON in, JSON out.
       </p>
     </div>
 
@@ -584,15 +577,15 @@
 
       <div class="cap">
         <div class="cap-icon">✉</div>
-        <h3>Email inboxes</h3>
-        <p>Real inboxes on real domains you own. Send mail, receive mail, and <code style="display:inline;padding:1px 6px;border:none;background:var(--surface-2);">watch</code> for inbound — capture OTPs deterministically in your scripts.</p>
+        <h3>Agent mail</h3>
+        <p>Our own mail service, built for agents. Real inboxes on your domain. Send, receive, and <code style="display:inline;padding:1px 6px;border:none;background:var(--surface-2);">watch</code> for inbound — capture OTPs deterministically in your scripts.</p>
         <code><span class="p">$</span> app email watch --inbox support@yours.com</code>
       </div>
 
       <div class="cap">
         <div class="cap-icon">⌘</div>
         <h3>Domains &amp; DNS</h3>
-        <p>Bring-your-own domain. Branded nameservers, full record control, one-shot presets for email (SPF + DKIM + DMARC + MX) and Google Workspace.</p>
+        <p>Bring-your-own domain. Branded nameservers, full record control. DNS for whatever else your agent needs to point at — web apps, APIs, custom services.</p>
         <code><span class="p">$</span> app domain add yours.com</code>
       </div>
 
@@ -617,12 +610,10 @@
 <div class="wrap">
   <section id="demo">
     <div class="section-head">
-      <div class="section-tag">// demos</div>
-      <h2>See it run.</h2>
+      <div class="section-tag">// see it run</div>
+      <h2>Four commands. Four real outputs.</h2>
       <p class="section-sub">
-        Four commands, four real outputs. Everything below is post-whitelabel — vendors live
-        behind <code style="font-family:var(--mono);background:var(--surface);padding:2px 8px;border-radius:4px;border:1px solid var(--border);font-size:0.9em;">*.agentpassport.sh</code>,
-        not in your scripts.
+        No mock data. This is what your agent actually pipes into its next step.
       </p>
     </div>
 
@@ -649,8 +640,8 @@
 
       <div class="demo">
         <div>
-          <h3>Capture an OTP from inbound mail.</h3>
-          <p>Real inbox on a real domain you own. The watcher blocks until a message lands, extracts the OTP, and exits zero — exactly what an agent needs in a verification flow.</p>
+          <h3>Catch the OTP from a signup flow.</h3>
+          <p>Real inbox on a domain you own. The watcher blocks until a message lands, extracts the OTP, and exits zero. Drop it straight into your agent's sign-up step.</p>
         </div>
         <div class="term">
           <div class="term-head">
@@ -686,8 +677,8 @@
 
       <div class="demo">
         <div>
-          <h3>Need machine output? Just ask.</h3>
-          <p>Every command supports <code style="font-family:var(--mono);background:var(--surface);padding:1px 6px;border-radius:4px;border:1px solid var(--border);font-size:0.9em;">--json</code> and <code style="font-family:var(--mono);background:var(--surface);padding:1px 6px;border-radius:4px;border:1px solid var(--border);font-size:0.9em;">--quiet</code>. Same data, agent-shaped.</p>
+          <h3>Pipe it into anything.</h3>
+          <p>Every command speaks <code style="font-family:var(--mono);background:var(--surface);padding:1px 6px;border-radius:4px;border:1px solid var(--border);font-size:0.9em;">--json</code> and <code style="font-family:var(--mono);background:var(--surface);padding:1px 6px;border-radius:4px;border:1px solid var(--border);font-size:0.9em;">--quiet</code>. Same data, the shape your agent wants.</p>
         </div>
         <div class="term">
           <div class="term-head">
@@ -710,30 +701,29 @@
 <div class="wrap">
   <section>
     <div class="section-head">
-      <div class="section-tag">// principles</div>
-      <h2>Built for agents from the first commit.</h2>
+      <div class="section-tag">// why your agent will like it</div>
+      <h2>The boring infrastructure parts, handled.</h2>
       <p class="section-sub">
-        Not a dashboard with a CLI bolted on. The CLI is the product. Every defaults choice
-        assumes a script is running, not a human clicking.
+        So your agent can spend its tokens on the part that's actually hard.
       </p>
     </div>
 
     <div class="why">
       <div class="why-item">
-        <h4>// agent-first</h4>
-        <p>JSON output, quiet mode, deterministic exit codes. No interactive prompts in the happy path.</p>
+        <h4>// no clicks</h4>
+        <p>Scripts, not dashboards. Your agent runs the same commands you'd type — same output, same exit codes.</p>
       </div>
       <div class="why-item">
-        <h4>// real assets</h4>
-        <p>Real domains, real inboxes, real residential IPs. No throwaway tempmail. Every inbox is bound to a domain you own.</p>
+        <h4>// real, not throwaway</h4>
+        <p>Real domains. Real residential IPs. Real inboxes that pass SPF, DKIM, and DMARC. No temp-mail games that get flagged.</p>
       </div>
       <div class="why-item">
-        <h4>// one surface</h4>
-        <p>Everything routes through <code style="font-family:var(--mono);font-size:0.85em;">*.agentpassport.sh</code>. Your scripts don't leak which upstream vendor is doing the work.</p>
+        <h4>// one bill, one CLI</h4>
+        <p>We deal with the four upstream vendors. You deal with us — one credential, one balance, one place to top up.</p>
       </div>
       <div class="why-item">
-        <h4>// swap-friendly</h4>
-        <p>Provider interfaces under the hood. Swap upstream vendors in a single-file change — your scripts don't notice.</p>
+        <h4>// scales to a fleet</h4>
+        <p>One inbox or a hundred. Sticky sessions or rotating. Spend caps per agent. Same CLI throughout.</p>
       </div>
     </div>
   </section>
@@ -743,9 +733,9 @@
 <div class="wrap">
   <section id="install" style="padding:0;">
     <div class="cta">
-      <div class="section-tag" style="margin-bottom:14px;">// install</div>
-      <h2>Provision your first inbox in 60 seconds.</h2>
-      <p>One install, one <code style="font-family:var(--mono);background:var(--surface-2);padding:2px 8px;border-radius:4px;border:1px solid var(--border);font-size:0.9em;">login</code>, one <code style="font-family:var(--mono);background:var(--surface-2);padding:2px 8px;border-radius:4px;border:1px solid var(--border);font-size:0.9em;">domain add</code>. Then connect, watch, rotate — whatever your agent needs to get its job done.</p>
+      <div class="section-tag" style="margin-bottom:14px;">// start</div>
+      <h2>First inbox in 60 seconds.</h2>
+      <p>Install. Log in. Add a domain. Then your agent has everything it needs — IPs, inboxes, tunnels, the lot.</p>
       <div class="install-box">
         <span class="prompt">$</span>
         <span>npm install -g @agentpassport/cli</span>
@@ -761,14 +751,6 @@
 <!-- FOOTER -->
 <footer>
   <div class="wrap">
-    <div class="foot-disclaimer">
-      <strong>What this is, in plain language:</strong> AgentPassport is a CLI for provisioning agent
-      infrastructure (IPs, domains, inboxes, VPN). <strong>It is not related to <a href="https://www.passportjs.org/" target="_blank" rel="noopener">passport.js</a></strong>
-      (Node.js authentication middleware), and <strong>it is not an AI-identity or agent-credentials protocol</strong> —
-      it is unrelated to projects such as agentpassportai/agent-passport, agent-passport.org,
-      agentspassports.com, agentauths.com, or any of the ERC-8004 / World ID agent-identity standards.
-      AgentPassport does not issue, sign, or verify identities. It connects, registers, rotates, and watches.
-    </div>
     <div class="foot-bottom">
       <span>© 2026 AgentPassport · agentpassport.sh</span>
       <div class="foot-links">
